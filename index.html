@@ -1,0 +1,62 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101815">
+  <title>PETA KURIR</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <h2>📍 PETA KURIR</h2>
+  <p>Database Wilayah Pengantaran</p>
+</header>
+
+<main>
+  <section class="welcome">
+    <h2>Selamat datang, Kurir!</h2>
+    <p>Kenali wilayah. Temukan alamat. Antar lebih mudah.</p>
+  </section>
+
+  <section class="stats">
+    <div class="stat">
+      <h2 id="totalAlamat">0</h2>
+      <p>Total Alamat</p>
+    </div>
+    <div class="stat">
+      <h2 id="totalWilayah">0</h2>
+      <p>Wilayah</p>
+    </div>
+  </section>
+
+  <section class="menu">
+    <h3>Menu Utama</h3>
+    <div class="menu-grid">
+      <button onclick="bukaHalaman('alamat')">
+        📍<span>Data Alamat</span>
+      </button>
+      <button onclick="bukaHalaman('wilayah')">
+        🏘️<span>Data Wilayah</span>
+      </button>
+      <button onclick="bukaHalaman('peta')">
+        🗺️<span>Peta Wilayah</span>
+      </button>
+      <button onclick="bukaHalaman('riwayat')">
+        📦<span>Riwayat</span>
+      </button>
+    </div>
+  </section>
+
+  <section class="recent">
+    <h3>Pengembangan PETA KURIR</h3>
+    <p>Database alamat dan pemetaan wilayah akan tersedia di sini.</p>
+  </section>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
