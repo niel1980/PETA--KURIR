@@ -1,0 +1,187 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101815">
+<title>Data Wilayah | PETA KURIR</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  padding:18px;
+  background:#101815;
+  color:#edf5ef;
+  font-family:Arial,sans-serif
+}
+.container{max-width:600px;margin:auto}
+header{margin-bottom:22px}
+header h2{color:#4ade80;margin-bottom:5px}
+header p{color:#a8b9ad;font-size:13px}
+.card{
+  background:#1b2922;
+  border:1px solid #304439;
+  border-radius:14px;
+  padding:18px;
+  margin-bottom:16px
+}
+input{
+  width:100%;
+  padding:13px;
+  margin:7px 0 13px;
+  border-radius:9px;
+  border:1px solid #405548;
+  background:#101815;
+  color:white;
+  font-size:14px
+}
+label{font-size:13px;color:#bdd0c2}
+button{
+  border:0;
+  border-radius:9px;
+  padding:13px;
+  background:#22c55e;
+  color:#102017;
+  font-weight:bold;
+  cursor:pointer
+}
+.save{width:100%}
+.back{
+  background:#304439;
+  color:white;
+  margin-bottom:16px
+}
+.item{
+  padding:13px;
+  border-bottom:1px solid #304439;
+  font-size:14px
+}
+.item:last-child{border:0}
+.small{color:#a8b9ad;font-size:12px;margin-top:5px}
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+<button class="back" onclick="history.back()">← Kembali</button>
+<h2>🏘️ Data Wilayah</h2>
+<p>Kelola wilayah kerja pengantaran lu.</p>
+</header>
+
+<div class="card">
+<h3>Tambah Wilayah</h3>
+
+<label>Nama Kecamatan</label>
+<input id="kecamatan" placeholder="Nama kecamatan">
+
+<label>Nama Desa / Kelurahan</label>
+<input id="desa" placeholder="Nama desa">
+
+<label>Nama Dukuh / Dusun</label>
+<input id="dukuh" placeholder="Nama dukuh">
+
+<label>Nomor RW</label>
+<input id="rw" placeholder="Contoh: 04">
+
+<label>Nomor RT</label>
+<input id="rt" placeholder="Contoh: 02">
+
+<button class="save" onclick="simpanWilayah()">
++ Simpan Wilayah
+</button>
+</div>
+
+<div class="card">
+<h3>Daftar Wilayah Tersimpan</h3>
+<div id="daftar">
+<p class="small">Memuat data...</p>
+</div>
+</div>
+
+</div>
+
+<script>
+const DB_NAME = "PetaKurirDB";
+const DB_VERSION = 1;
+let db;
+
+function bukaDB(){
+  return new Promise((resolve,reject)=>{
+    const req=indexedDB.open(DB_NAME,DB_VERSION);
+
+    req.onsuccess=()=>{
+      db=req.result;
+      resolve(db);
+    };
+
+    req.onerror=()=>reject(req.error);
+  });
+}
+
+async function simpanWilayah(){
+  const data={
+    kecamatan:document.getElementById("kecamatan").value.trim(),
+    desa:document.getElementById("desa").value.trim(),
+    dukuh:document.getElementById("dukuh").value.trim(),
+    rw:document.getElementById("rw").value.trim(),
+    rt:document.getElementById("rt").value.trim()
+  };
+
+  if(!data.kecamatan || !data.desa){
+    alert("Kecamatan dan desa wajib diisi.");
+    return;
+  }
+
+  const tx=db.transaction("wilayah","readwrite");
+  tx.objectStore("wilayah").add(data);
+
+  tx.oncomplete=()=>{
+    alert("Wilayah berhasil disimpan!");
+    document.querySelectorAll("input").forEach(el=>el.value="");
+    tampilkanWilayah();
+  };
+
+  tx.onerror=()=>alert("Gagal menyimpan wilayah.");
+}
+
+function tampilkanWilayah(){
+  const daftar=document.getElementById("daftar");
+  const req=db.transaction("wilayah","readonly")
+    .objectStore("wilayah").getAll();
+
+  req.onsuccess=()=>{
+    daftar.innerHTML="";
+
+    if(req.result.length===0){
+      daftar.innerHTML='<p class="small">Belum ada wilayah.</p>';
+      return;
+    }
+
+    req.result.forEach(w=>{
+      const div=document.createElement("div");
+      div.className="item";
+
+      const judul=document.createElement("strong");
+      judul.textContent=w.desa+" - "+w.kecamatan;
+
+      const detail=document.createElement("div");
+      detail.className="small";
+      detail.textContent=
+        "Dukuh: "+(w.dukuh||"-")+
+        " | RW: "+(w.rw||"-")+
+        " | RT: "+(w.rt||"-");
+
+      div.append(judul,detail);
+      daftar.appendChild(div);
+    });
+  };
+}
+
+bukaDB().then(tampilkanWilayah).catch(()=>{
+  alert("Database tidak dapat dibuka.");
+});
+</script>
+</body>
+</html>
